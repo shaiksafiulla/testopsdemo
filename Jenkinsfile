@@ -1,23 +1,41 @@
 
 pipeline {
-    agent any
+    agent {
+        label 'dotnet'
+    }
 
     stages {
         stage('Checkout') {
             steps {
-                echo 'Source code checkout completed'
+                echo 'Source code checkout stage'
+                checkout scm
+            }
+        }
+
+        stage('Verify Build Environment') {
+            steps {
+                echo 'Running on Jenkins Build Agent'
+                sh 'hostname'
+                sh 'java -version'
+                sh 'dotnet --version'
+            }
+        }
+
+        stage('Restore') {
+            steps {
+                sh 'dotnet restore'
             }
         }
 
         stage('Build') {
             steps {
-                echo 'Ready to build .NET application'
+                sh 'dotnet build --no-restore'
             }
         }
 
         stage('Test') {
             steps {
-                echo 'Ready to execute automated tests'
+                sh 'dotnet test --no-build'
             }
         }
     }
